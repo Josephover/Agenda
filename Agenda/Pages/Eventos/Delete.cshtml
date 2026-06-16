@@ -1,0 +1,79 @@
+@model Agenda.Models.Evento
+@{
+    ViewData["Title"] = "Eliminar Evento";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h4 class="mb-0"><i class="bi bi-exclamation-triangle"></i> Confirmar Eliminación de Evento</h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle-fill"></i>
+                        <strong>¿Está seguro que desea eliminar este evento?</strong>
+                        <p class="mb-0 mt-2">Esta acción eliminará el evento y todos sus recordatorios asociados.</p>
+                    </div>
+
+                    <div class="card mb-3">
+                        <div class="card-header" style="background-color: @Model.Categoria?.ColorHex; color: white;">
+                            <span class="badge bg-light text-dark">@Model.Categoria?.NombreCategoria</span>
+                        </div>
+                        <div class="card-body">
+                            <h5 class="card-title">@Model.Titulo</h5>
+                            @if (!string.IsNullOrEmpty(Model.Descripcion))
+                            {
+                                <p class="card-text">@Model.Descripcion</p>
+                            }
+                            <hr />
+                            <dl class="row mb-0">
+                                <dt class="col-sm-4">Fecha Inicio:</dt>
+                                <dd class="col-sm-8">@Model.FechaInicio.ToString("dd/MM/yyyy HH:mm")</dd>
+
+                                <dt class="col-sm-4">Fecha Fin:</dt>
+                                <dd class="col-sm-8">@Model.FechaFin.ToString("dd/MM/yyyy HH:mm")</dd>
+
+                                @if (!string.IsNullOrEmpty(Model.Ubicacion))
+                                {
+                                    <dt class="col-sm-4">Ubicación:</dt>
+                                    <dd class="col-sm-8">@Model.Ubicacion</dd>
+                                }
+
+                                <dt class="col-sm-4">Estado:</dt>
+                                <dd class="col-sm-8">
+                                    <span class="badge" style="background-color: @Model.Estado?.ColorHex">
+                                        @Model.Estado?.NombreEstado
+                                    </span>
+                                </dd>
+
+                                @if (Model.Recordatorios.Any())
+                                {
+                                    <dt class="col-sm-4">Recordatorios:</dt>
+                                    <dd class="col-sm-8">
+                                        <span class="badge bg-warning">
+                                            @Model.Recordatorios.Count recordatorio(s) serán eliminados
+                                        </span>
+                                    </dd>
+                                }
+                            </dl>
+                        </div>
+                    </div>
+
+                    <form asp-action="Delete" method="post">
+                        <input type="hidden" asp-for="IdEvento" />
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a asp-action="Index" class="btn btn-secondary">
+                                <i class="bi bi-x-circle"></i> Cancelar
+                            </a>
+                            <button type="submit" class="btn btn-danger">
+                                <i class="bi bi-trash"></i> Confirmar Eliminación
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

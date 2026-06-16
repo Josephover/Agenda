@@ -1,0 +1,149 @@
+@model List<Agenda.Models.Evento>
+@{
+    ViewData["Title"] = "Eventos";
+}
+
+<div class="page-header">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h1><i class="bi bi-calendar-event"></i> Mis Eventos</h1>
+                <p class="mb-0">Administra tus eventos y citas</p>
+            </div>
+            <a asp-action="Create" class="btn btn-light btn-lg">
+                <i class="bi bi-plus-circle"></i> Nuevo Evento
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <!-- Filtros -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-4">
+                    <label class="form-label">Filtrar por Categoría:</label>
+                    <select class="form-select" onchange="location = this.value;">
+                        <option value="@Url.Action("Index")">Todas las categorías</option>
+                        @foreach (var categoria in ViewBag.Categorias)
+                        {
+                            <option value="@Url.Action("Index", new { categoriaId = categoria.IdCategoria })">
+                                @categoria.NombreCategoria
+                            </option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Filtrar por Estado:</label>
+                    <select class="form-select" onchange="location = this.value;">
+                        <option value="@Url.Action("Index")">Todos los estados</option>
+                        @foreach (var estado in ViewBag.Estados)
+                        {
+                            <option value="@Url.Action("Index", new { estadoId = estado.IdEstado })">
+                                @estado.NombreEstado
+                            </option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Accesos Rápidos:</label>
+                    <div class="d-grid">
+                        <a asp-action="Pendientes" class="btn btn-outline-warning">
+                            <i class="bi bi-clock"></i> Ver Pendientes
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lista de eventos -->
+    @if (Model.Any())
+    {
+        <div class="row g-3">
+            @foreach (var evento in Model)
+            {
+                <div class="col-md-6 col-lg-4">
+                    <div class="card h-100">
+                        <div class="card-header" style="background-color: @evento.Categoria?.ColorHex; color: white;">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <small><i class="bi bi-tag"></i> @evento.Categoria?.NombreCategoria</small>
+                                @if (evento.Prioridad == "Alta")
+                                {
+                                    <span class="badge bg-danger">
+                                        <i class="bi bi-exclamation-triangle"></i> Alta
+                                    </span>
+                                }
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <h5 class="card-title">@evento.Titulo</h5>
+                            <p class="card-text text-muted small">
+                                @if (!string.IsNullOrEmpty(evento.Descripcion))
+                                {
+                                    @(evento.Descripcion.Length > 100 ? evento.Descripcion.Substring(0, 100) + "..." : evento.Descripcion)
+                                }
+                            </p>
+                            <hr />
+                            <p class="mb-1">
+                                <i class="bi bi-calendar"></i> 
+                                <strong>Inicio:</strong> @evento.FechaInicio.ToString("dd/MM/yyyy HH:mm")
+                            </p>
+                            <p class="mb-1">
+                                <i class="bi bi-calendar-check"></i> 
+                                <strong>Fin:</strong> @evento.FechaFin.ToString("dd/MM/yyyy HH:mm")
+                            </p>
+                            @if (!string.IsNullOrEmpty(evento.Ubicacion))
+                            {
+                                <p class="mb-1">
+                                    <i class="bi bi-geo-alt"></i> @evento.Ubicacion
+                                </p>
+                            }
+                            <p class="mb-0">
+                                <span class="badge" style="background-color: @evento.Estado?.ColorHex">
+                                    @evento.Estado?.NombreEstado
+                                </span>
+                                @if (evento.Recordatorios.Any())
+                                {
+                                    <span class="badge bg-info">
+                                        <i class="bi bi-bell"></i> @evento.Recordatorios.Count
+                                    </span>
+                                }
+                            </p>
+                        </div>
+                        <div class="card-footer bg-transparent">
+                            <div class="btn-group w-100" role="group">
+                                <a asp-action="Details" asp-route-id="@evento.IdEvento" 
+                                   class="btn btn-sm btn-outline-info">
+                                    <i class="bi bi-eye"></i> Ver
+                                </a>
+                                <a asp-action="Edit" asp-route-id="@evento.IdEvento" 
+                                   class="btn btn-sm btn-outline-warning">
+                                    <i class="bi bi-pencil"></i> Editar
+                                </a>
+                                <a asp-action="Delete" asp-route-id="@evento.IdEvento" 
+                                   class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="card">
+            <div class="card-body text-center py-5">
+                <i class="bi bi-calendar-x" style="font-size: 4rem; color: #ccc;"></i>
+                <h4 class="mt-3">No se encontraron eventos</h4>
+                <p class="text-muted">Comienza creando tu primer evento</p>
+                <a asp-action="Create" class="btn btn-primary btn-lg mt-3">
+                    <i class="bi bi-plus-circle"></i> Crear Primer Evento
+                </a>
+            </div>
+        </div>
+    }
+</div>

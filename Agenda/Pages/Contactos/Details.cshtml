@@ -1,0 +1,117 @@
+@model Agenda.Models.Contacto
+@{
+    ViewData["Title"] = "Detalles del Contacto";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4 class="mb-0"><i class="bi bi-person-circle"></i> Detalles del Contacto</h4>
+                        @if (Model.Favorito)
+                        {
+                            <span class="badge bg-warning">
+                                <i class="bi bi-star-fill"></i> Favorito
+                            </span>
+                        }
+                    </div>
+                </div>
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-4">Nombre Completo:</dt>
+                        <dd class="col-sm-8">
+                            <h5>@Model.NombreCompleto</h5>
+                        </dd>
+
+                        <dt class="col-sm-4"><i class="bi bi-envelope"></i> Email:</dt>
+                        <dd class="col-sm-8">
+                            @if (!string.IsNullOrEmpty(Model.Email))
+                            {
+                                <a href="mailto:@Model.Email">@Model.Email</a>
+                            }
+                            else
+                            {
+                                <span class="text-muted">No especificado</span>
+                            }
+                        </dd>
+
+                        <dt class="col-sm-4"><i class="bi bi-telephone"></i> Teléfono:</dt>
+                        <dd class="col-sm-8">
+                            @if (!string.IsNullOrEmpty(Model.Telefono))
+                            {
+                                <a href="tel:@Model.Telefono">@Model.Telefono</a>
+                            }
+                            else
+                            {
+                                <span class="text-muted">No especificado</span>
+                            }
+                        </dd>
+
+                        @if (!string.IsNullOrEmpty(Model.TelefonoSecundario))
+                        {
+                            <dt class="col-sm-4"><i class="bi bi-telephone-fill"></i> Teléfono Secundario:</dt>
+                            <dd class="col-sm-8">
+                                <a href="tel:@Model.TelefonoSecundario">@Model.TelefonoSecundario</a>
+                            </dd>
+                        }
+
+                        @if (!string.IsNullOrEmpty(Model.Direccion))
+                        {
+                            <dt class="col-sm-4"><i class="bi bi-geo-alt"></i> Dirección:</dt>
+                            <dd class="col-sm-8">@Model.Direccion</dd>
+                        }
+
+                        @if (!string.IsNullOrEmpty(Model.Empresa))
+                        {
+                            <dt class="col-sm-4"><i class="bi bi-building"></i> Empresa:</dt>
+                            <dd class="col-sm-8">@Model.Empresa</dd>
+                        }
+
+                        @if (!string.IsNullOrEmpty(Model.Cargo))
+                        {
+                            <dt class="col-sm-4"><i class="bi bi-briefcase"></i> Cargo:</dt>
+                            <dd class="col-sm-8">@Model.Cargo</dd>
+                        }
+
+                        @if (Model.FechaNacimiento.HasValue)
+                        {
+                            <dt class="col-sm-4"><i class="bi bi-calendar"></i> Fecha de Nacimiento:</dt>
+                            <dd class="col-sm-8">
+                                @Model.FechaNacimiento.Value.ToString("dd/MM/yyyy")
+                            </dd>
+                        }
+
+                        @if (!string.IsNullOrEmpty(Model.Notas))
+                        {
+                            <dt class="col-sm-4"><i class="bi bi-sticky"></i> Notas:</dt>
+                            <dd class="col-sm-8">@Model.Notas</dd>
+                        }
+
+                        <dt class="col-sm-4"><i class="bi bi-clock"></i> Fecha de Creación:</dt>
+                        <dd class="col-sm-8">@Model.FechaCreacion.ToString("dd/MM/yyyy HH:mm")</dd>
+
+                        @if (Model.FechaModificacion.HasValue)
+                        {
+                            <dt class="col-sm-4"><i class="bi bi-pencil"></i> Última Modificación:</dt>
+                            <dd class="col-sm-8">@Model.FechaModificacion.Value.ToString("dd/MM/yyyy HH:mm")</dd>
+                        }
+                    </dl>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                        <a asp-action="Index" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Volver
+                        </a>
+                        <a asp-action="Edit" asp-route-id="@Model.IdContacto" class="btn btn-warning">
+                            <i class="bi bi-pencil"></i> Editar
+                        </a>
+                        <a asp-action="Delete" asp-route-id="@Model.IdContacto" class="btn btn-danger">
+                            <i class="bi bi-trash"></i> Eliminar
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,189 @@
+@model Agenda.Models.Usuario
+@{
+    ViewData["Title"] = "Eliminar Usuario";
+}
+
+<div class="page-header bg-danger text-white">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h1><i class="bi bi-trash"></i> Eliminar Usuario</h1>
+                <p class="mb-0">Confirma la eliminación de este usuario</p>
+            </div>
+            <div>
+                <a asp-action="Details" asp-route-id="@Model.IdUsuario" class="btn btn-light">
+                    <i class="bi bi-arrow-left"></i> Cancelar
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <!-- Advertencia Principal -->
+            <div class="alert alert-danger border-danger">
+                <h4 class="alert-heading">
+                    <i class="bi bi-exclamation-triangle-fill"></i> ¡Atención!
+                </h4>
+                <p class="mb-0">
+                    Estás a punto de <strong>eliminar</strong> la cuenta del usuario. Esta acción desactivará la cuenta y el usuario no podrá iniciar sesión.
+                </p>
+            </div>
+
+            <!-- Información del Usuario a Eliminar -->
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">
+                        <i class="bi bi-person-x"></i> Usuario a Eliminar
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-12 text-center mb-4">
+                            <!-- Avatar -->
+                            <div class="rounded-circle bg-danger text-white d-flex align-items-center justify-content-center mx-auto mb-3" 
+                                 style="width: 80px; height: 80px; font-size: 2.5rem; font-weight: bold;">
+                                @Model.NombreCompleto.Substring(0, 1).ToUpper()
+                            </div>
+                            <h4>@Model.NombreCompleto</h4>
+                            <p class="text-muted mb-0">
+                                <code>@("@")@Model.Username</code>
+                            </p>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="text-muted small">Email</label>
+                            <p class="mb-0">
+                                <i class="bi bi-envelope"></i> @Model.Email
+                            </p>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="text-muted small">Teléfono</label>
+                            <p class="mb-0">
+                                @if (!string.IsNullOrEmpty(Model.Telefono))
+                                {
+                                    <i class="bi bi-telephone"></i> @Model.Telefono
+                                }
+                                else
+                                {
+                                    <span class="text-muted">No registrado</span>
+                                }
+                            </p>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="text-muted small">Rol</label>
+                            <p class="mb-0">
+                                @if (Model.Rol?.NombreRol == "Administrador")
+                                {
+                                    <span class="badge bg-danger">
+                                        <i class="bi bi-shield-fill-check"></i> @Model.Rol.NombreRol
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-primary">
+                                        <i class="bi bi-person"></i> @Model.Rol?.NombreRol
+                                    </span>
+                                }
+                            </p>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="text-muted small">Estado</label>
+                            <p class="mb-0">
+                                @if (Model.Activo)
+                                {
+                                    <span class="badge bg-success">
+                                        <i class="bi bi-check-circle"></i> Activo
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">
+                                        <i class="bi bi-x-circle"></i> Inactivo
+                                    </span>
+                                }
+                            </p>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="text-muted small">Fecha de Registro</label>
+                            <p class="mb-0">
+                                <i class="bi bi-calendar-check"></i>
+                                @Model.FechaRegistro.ToString("dd/MM/yyyy HH:mm")
+                            </p>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="text-muted small">Último Acceso</label>
+                            <p class="mb-0">
+                                @if (Model.UltimoAcceso.HasValue)
+                                {
+                                    <i class="bi bi-clock"></i>
+                                    @Model.UltimoAcceso.Value.ToString("dd/MM/yyyy HH:mm")
+                                }
+                                else
+                                {
+                                    <span class="text-muted">Nunca ha iniciado sesión</span>
+                                }
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Consecuencias de la Eliminación -->
+            <div class="card mt-3 border-warning">
+                <div class="card-header bg-warning">
+                    <h6 class="mb-0">
+                        <i class="bi bi-info-circle"></i> Consecuencias de esta Acción
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <ul class="mb-0">
+                        <li>La cuenta del usuario será <strong>desactivada</strong></li>
+                        <li>El usuario <strong>no podrá iniciar sesión</strong> en el sistema</li>
+                        <li>Sus datos (contactos y eventos) <strong>permanecerán en el sistema</strong></li>
+                        <li>Podrás <strong>reactivar</strong> la cuenta más tarde desde la gestión de usuarios</li>
+                        <li>Esta acción puede ser <strong>revertida</strong> por un administrador</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Formulario de Confirmación -->
+            <div class="card mt-3 border-danger">
+                <div class="card-body">
+                    <form asp-action="Delete" method="post">
+                        <input type="hidden" asp-for="IdUsuario" />
+
+                        <div class="alert alert-danger">
+                            <i class="bi bi-exclamation-octagon"></i>
+                            <strong>¿Estás completamente seguro?</strong>
+                            <br />
+                            Esta acción desactivará la cuenta de <strong>@Model.NombreCompleto</strong>.
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center">
+                            <a asp-action="Details" asp-route-id="@Model.IdUsuario" class="btn btn-secondary">
+                                <i class="bi bi-x-circle"></i> No, Cancelar
+                            </a>
+                            <button type="submit" class="btn btn-danger">
+                                <i class="bi bi-trash"></i> Sí, Eliminar Usuario
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Nota Final -->
+            <div class="alert alert-info mt-3">
+                <i class="bi bi-lightbulb"></i>
+                <strong>Nota:</strong> Si solo deseas que el usuario no pueda acceder temporalmente, considera usar la opción de "Desactivar" en lugar de eliminar.
+            </div>
+        </div>
+    </div>
+</div>

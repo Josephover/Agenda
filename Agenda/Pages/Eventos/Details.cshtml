@@ -1,0 +1,180 @@
+@model Agenda.Models.Evento
+@{
+    ViewData["Title"] = "Detalles del Evento";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card">
+                <div class="card-header text-white" style="background-color: @Model.Categoria?.ColorHex">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4 class="mb-0"><i class="bi bi-calendar-event"></i> Detalles del Evento</h4>
+                        <span class="badge" style="background-color: @Model.Estado?.ColorHex">
+                            @Model.Estado?.NombreEstado
+                        </span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <h2>@Model.Titulo</h2>
+                            @if (!string.IsNullOrEmpty(Model.Descripcion))
+                            {
+                                <p class="lead">@Model.Descripcion</p>
+                            }
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <span class="badge bg-primary mb-2" style="font-size: 1rem;">
+                                <i class="bi bi-tag"></i> @Model.Categoria?.NombreCategoria
+                            </span>
+                            @if (Model.Prioridad == "Alta")
+                            {
+                                <br />
+                                <span class="badge bg-danger" style="font-size: 1rem;">
+                                    <i class="bi bi-exclamation-triangle"></i> Prioridad Alta
+                                </span>
+                            }
+                            else if (Model.Prioridad == "Media")
+                            {
+                                <br />
+                                <span class="badge bg-warning" style="font-size: 1rem;">
+                                    <i class="bi bi-dash-circle"></i> Prioridad Media
+                                </span>
+                            }
+                        </div>
+                    </div>
+
+                    <hr />
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <dl class="row">
+                                <dt class="col-sm-5"><i class="bi bi-calendar-check"></i> Fecha Inicio:</dt>
+                                <dd class="col-sm-7">
+                                    <strong>@Model.FechaInicio.ToString("dd/MM/yyyy")</strong><br />
+                                    @Model.FechaInicio.ToString("HH:mm")
+                                </dd>
+
+                                <dt class="col-sm-5"><i class="bi bi-calendar-x"></i> Fecha Fin:</dt>
+                                <dd class="col-sm-7">
+                                    <strong>@Model.FechaFin.ToString("dd/MM/yyyy")</strong><br />
+                                    @Model.FechaFin.ToString("HH:mm")
+                                </dd>
+
+                                @if (Model.TodoElDia)
+                                {
+                                    <dt class="col-sm-5"></dt>
+                                    <dd class="col-sm-7">
+                                        <span class="badge bg-info">
+                                            <i class="bi bi-calendar-day"></i> Todo el día
+                                        </span>
+                                    </dd>
+                                }
+                            </dl>
+                        </div>
+
+                        <div class="col-md-6">
+                            <dl class="row">
+                                @if (!string.IsNullOrEmpty(Model.Ubicacion))
+                                {
+                                    <dt class="col-sm-5"><i class="bi bi-geo-alt"></i> Ubicación:</dt>
+                                    <dd class="col-sm-7">@Model.Ubicacion</dd>
+                                }
+
+                                <dt class="col-sm-5"><i class="bi bi-flag"></i> Estado:</dt>
+                                <dd class="col-sm-7">
+                                    <span class="badge" style="background-color: @Model.Estado?.ColorHex">
+                                        @Model.Estado?.NombreEstado
+                                    </span>
+                                </dd>
+
+                                <dt class="col-sm-5"><i class="bi bi-graph-up"></i> Prioridad:</dt>
+                                <dd class="col-sm-7">@Model.Prioridad</dd>
+                            </dl>
+                        </div>
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(Model.Notas))
+                    {
+                        <hr />
+                        <div class="alert alert-light">
+                            <h6><i class="bi bi-sticky"></i> Notas Adicionales:</h6>
+                            <p class="mb-0">@Model.Notas</p>
+                        </div>
+                    }
+
+                    @if (Model.Recordatorios.Any())
+                    {
+                        <hr />
+                        <div class="card bg-light">
+                            <div class="card-header">
+                                <h6 class="mb-0"><i class="bi bi-bell"></i> Recordatorios Configurados</h6>
+                            </div>
+                            <div class="card-body">
+                                <ul class="list-group list-group-flush">
+                                    @foreach (var recordatorio in Model.Recordatorios.Where(r => r.Activo))
+                                    {
+                                        <li class="list-group-item">
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <div>
+                                                    <i class="bi bi-alarm"></i>
+                                                    @recordatorio.FechaRecordatorio.ToString("dd/MM/yyyy HH:mm")
+                                                    <small class="text-muted">
+                                                        (@recordatorio.TiempoAntes minutos antes)
+                                                    </small>
+                                                </div>
+                                                <div>
+                                                    @if (recordatorio.Enviado)
+                                                    {
+                                                        <span class="badge bg-success">
+                                                            <i class="bi bi-check"></i> Enviado
+                                                        </span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="badge bg-warning">
+                                                            <i class="bi bi-clock"></i> Pendiente
+                                                        </span>
+                                                    }
+                                                </div>
+                                            </div>
+                                        </li>
+                                    }
+                                </ul>
+                            </div>
+                        </div>
+                    }
+
+                    <hr />
+                    <div class="row">
+                        <div class="col-md-12">
+                            <small class="text-muted">
+                                <i class="bi bi-clock-history"></i> 
+                                Creado: @Model.FechaCreacion.ToString("dd/MM/yyyy HH:mm")
+                                @if (Model.FechaModificacion.HasValue)
+                                {
+                                    <span class="ms-3">
+                                        | Modificado: @Model.FechaModificacion.Value.ToString("dd/MM/yyyy HH:mm")
+                                    </span>
+                                }
+                            </small>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                        <a asp-action="Index" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Volver
+                        </a>
+                        <a asp-action="Edit" asp-route-id="@Model.IdEvento" class="btn btn-warning">
+                            <i class="bi bi-pencil"></i> Editar
+                        </a>
+                        <a asp-action="Delete" asp-route-id="@Model.IdEvento" class="btn btn-danger">
+                            <i class="bi bi-trash"></i> Eliminar
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

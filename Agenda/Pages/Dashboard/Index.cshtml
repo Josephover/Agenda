@@ -1,0 +1,333 @@
+@model Agenda.Models.ViewModels.DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="page-header">
+    <div class="container">
+        <h1><i class="bi bi-speedometer2"></i> Panel de Control</h1>
+        <p class="mb-0">Bienvenido, <strong>@Model.NombreUsuario</strong> - @Model.RolUsuario</p>
+    </div>
+</div>
+
+<div class="container">
+    <!-- Tarjetas de Estadísticas -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <div class="card stat-card" style="border-left-color: #007bff;">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1">Total Contactos</h6>
+                            <h2 class="mb-0">@Model.TotalContactos</h2>
+                        </div>
+                        <div>
+                            <i class="bi bi-people-fill text-primary" style="font-size: 2.5rem;"></i>
+                        </div>
+                    </div>
+                    <a asp-controller="Contactos" asp-action="Index" class="btn btn-sm btn-outline-primary mt-2">
+                        Ver Contactos <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card stat-card" style="border-left-color: #28a745;">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1">Total Eventos</h6>
+                            <h2 class="mb-0">@Model.TotalEventos</h2>
+                        </div>
+                        <div>
+                            <i class="bi bi-calendar-event-fill text-success" style="font-size: 2.5rem;"></i>
+                        </div>
+                    </div>
+                    <a asp-controller="Eventos" asp-action="Index" class="btn btn-sm btn-outline-success mt-2">
+                        Ver Eventos <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card stat-card" style="border-left-color: #ffc107;">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1">Pendientes</h6>
+                            <h2 class="mb-0">@Model.EventosPendientes</h2>
+                        </div>
+                        <div>
+                            <i class="bi bi-clock-fill text-warning" style="font-size: 2.5rem;"></i>
+                        </div>
+                    </div>
+                    <a asp-controller="Eventos" asp-action="Pendientes" class="btn btn-sm btn-outline-warning mt-2">
+                        Ver Pendientes <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card stat-card" style="border-left-color: #dc3545;">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1">Recordatorios</h6>
+                            <h2 class="mb-0">@Model.RecordatoriosPendientes</h2>
+                        </div>
+                        <div>
+                            <i class="bi bi-bell-fill text-danger" style="font-size: 2.5rem;"></i>
+                        </div>
+                    </div>
+                    <small class="text-muted">Pendientes de envío</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Eventos de Hoy -->
+    @if (Model.EventosHoy.Any())
+    {
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-calendar-day"></i> Eventos de Hoy</h5>
+            </div>
+            <div class="card-body">
+                <div class="list-group list-group-flush">
+                    @foreach (var evento in Model.EventosHoy)
+                    {
+                        <div class="list-group-item">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="mb-1">
+                                        <span class="badge" style="background-color: @evento.Categoria?.ColorHex">
+                                            @evento.Categoria?.NombreCategoria
+                                        </span>
+                                        @evento.Titulo
+                                    </h6>
+                                    <p class="mb-1 text-muted">
+                                        <i class="bi bi-clock"></i> @evento.FechaInicio.ToString("HH:mm") - @evento.FechaFin.ToString("HH:mm")
+                                        @if (!string.IsNullOrEmpty(evento.Ubicacion))
+                                        {
+                                            <span class="ms-2"><i class="bi bi-geo-alt"></i> @evento.Ubicacion</span>
+                                        }
+                                    </p>
+                                </div>
+                                <div>
+                                    <span class="badge" style="background-color: @evento.Estado?.ColorHex">
+                                        @evento.Estado?.NombreEstado
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle"></i> No tienes eventos programados para hoy.
+        </div>
+    }
+
+    <!-- Próximos Eventos -->
+    <div class="card">
+        <div class="card-header bg-success text-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-calendar-week"></i> Próximos Eventos (7 días)</h5>
+                <a asp-controller="Eventos" asp-action="Create" class="btn btn-sm btn-light">
+                    <i class="bi bi-plus-circle"></i> Nuevo Evento
+                </a>
+            </div>
+        </div>
+        <div class="card-body">
+            @if (Model.ProximosEventos.Any())
+            {
+                <div class="list-group list-group-flush">
+                    @foreach (var evento in Model.ProximosEventos)
+                    {
+                        <a asp-controller="Eventos" asp-action="Details" asp-route-id="@evento.IdEvento" 
+                           class="list-group-item list-group-item-action">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="flex-grow-1">
+                                    <div class="d-flex align-items-center mb-2">
+                                        <span class="badge me-2" style="background-color: @evento.Categoria?.ColorHex">
+                                            @evento.Categoria?.NombreCategoria
+                                        </span>
+                                        <h6 class="mb-0">@evento.Titulo</h6>
+                                    </div>
+                                    <p class="mb-1 text-muted small">
+                                        <i class="bi bi-calendar"></i> @evento.FechaInicio.ToString("dd/MM/yyyy HH:mm")
+                                        @if (evento.Prioridad == "Alta")
+                                        {
+                                            <span class="badge bg-danger ms-2">
+                                                <i class="bi bi-exclamation-triangle"></i> Alta Prioridad
+                                            </span>
+                                        }
+                                    </p>
+                                    @if (!string.IsNullOrEmpty(evento.Descripcion))
+                                    {
+                                        <p class="mb-0 text-muted small">@evento.Descripcion</p>
+                                    }
+                                </div>
+                                <div class="ms-3">
+                                    <span class="badge" style="background-color: @evento.Estado?.ColorHex">
+                                        @evento.Estado?.NombreEstado
+                                    </span>
+                                </div>
+                            </div>
+                        </a>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-4">
+                    <i class="bi bi-calendar-x" style="font-size: 3rem; color: #ccc;"></i>
+                    <p class="text-muted mt-2">No tienes eventos próximos programados</p>
+                    <a asp-controller="Eventos" asp-action="Create" class="btn btn-primary">
+                        <i class="bi bi-plus-circle"></i> Crear Primer Evento
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Acciones Rápidas -->
+    <div class="row g-4 mt-4">
+        @if (Model.RolUsuario == "Administrador")
+        {
+            <!-- Tarjeta de Usuarios (solo para administradores) -->
+            <div class="col-md-3">
+                <div class="card text-center h-100">
+                    <div class="card-body">
+                        <i class="bi bi-people text-danger" style="font-size: 3rem;"></i>
+                        <h5 class="card-title mt-3">Gestión de Usuarios</h5>
+                        <p class="card-text">Administra los usuarios del sistema</p>
+                        <div class="mb-2">
+                            <span class="badge bg-primary">Total: @ViewBag.TotalUsuarios</span>
+                            <span class="badge bg-success">Activos: @ViewBag.UsuariosActivos</span>
+                        </div>
+                        <a asp-controller="Usuarios" asp-action="Index" class="btn btn-danger">Ver Usuarios</a>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <div class="col-md-@(Model.RolUsuario == "Administrador" ? "3" : "4")">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <i class="bi bi-calendar-plus text-primary" style="font-size: 3rem;"></i>
+                    <h5 class="card-title mt-3">Nuevo Evento</h5>
+                    <p class="card-text">Crea un nuevo evento o cita</p>
+                    <a asp-controller="Eventos" asp-action="Create" class="btn btn-primary">Crear</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-@(Model.RolUsuario == "Administrador" ? "3" : "4")">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <i class="bi bi-person-plus text-success" style="font-size: 3rem;"></i>
+                    <h5 class="card-title mt-3">Nuevo Contacto</h5>
+                    <p class="card-text">Agrega un contacto personal</p>
+                    <a asp-controller="Contactos" asp-action="Create" class="btn btn-success">Crear</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-@(Model.RolUsuario == "Administrador" ? "3" : "4")">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <i class="bi bi-star text-warning" style="font-size: 3rem;"></i>
+                    <h5 class="card-title mt-3">Contactos Favoritos</h5>
+                    <p class="card-text">Ver tus contactos favoritos</p>
+                    <a asp-controller="Contactos" asp-action="Favoritos" class="btn btn-warning">Ver</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (Model.RolUsuario == "Administrador" && ViewBag.UltimosUsuarios != null)
+    {
+        <!-- Panel de Últimos Usuarios (solo para administradores) -->
+        <div class="card mt-4">
+            <div class="card-header bg-danger text-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="bi bi-person-plus-fill"></i> Últimos Usuarios Registrados</h5>
+                    <a asp-controller="Usuarios" asp-action="Index" class="btn btn-sm btn-light">
+                        Ver Todos <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Usuario</th>
+                                <th>Email</th>
+                                <th>Rol</th>
+                                <th>Fecha Registro</th>
+                                <th>Estado</th>
+                                <th class="text-center">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var usuario in ViewBag.UltimosUsuarios as List<Agenda.Models.Usuario>)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center me-2" 
+                                                 style="width: 30px; height: 30px; font-size: 0.8rem; font-weight: bold;">
+                                                @usuario.NombreCompleto.Substring(0, 1).ToUpper()
+                                            </div>
+                                            <div>
+                                                <strong>@usuario.NombreCompleto</strong><br />
+                                                <small class="text-muted">@("@")@usuario.Username</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>@usuario.Email</td>
+                                    <td>
+                                        @if (usuario.Rol?.NombreRol == "Administrador")
+                                        {
+                                            <span class="badge bg-danger"><i class="bi bi-shield-fill-check"></i> Admin</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-primary"><i class="bi bi-person"></i> Usuario</span>
+                                        }
+                                    </td>
+                                    <td><small>@usuario.FechaRegistro.ToString("dd/MM/yyyy HH:mm")</small></td>
+                                    <td>
+                                        @if (usuario.Activo)
+                                        {
+                                            <span class="badge bg-success"><i class="bi bi-check-circle"></i> Activo</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary"><i class="bi bi-x-circle"></i> Inactivo</span>
+                                        }
+                                    </td>
+                                    <td class="text-center">
+                                        <a asp-controller="Usuarios" asp-action="Details" asp-route-id="@usuario.IdUsuario" 
+                                           class="btn btn-sm btn-info">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+</div>

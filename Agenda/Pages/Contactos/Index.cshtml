@@ -1,0 +1,138 @@
+@model List<Agenda.Models.Contacto>
+@{
+    ViewData["Title"] = "Contactos";
+}
+
+<div class="page-header">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h1><i class="bi bi-person-lines-fill"></i> Mis Contactos</h1>
+                <p class="mb-0">Gestiona tu lista de contactos personales</p>
+            </div>
+            <a asp-action="Create" class="btn btn-light btn-lg">
+                <i class="bi bi-plus-circle"></i> Nuevo Contacto
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <!-- Barra de búsqueda -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form asp-action="Index" method="get" class="row g-3">
+                <div class="col-md-10">
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-search"></i></span>
+                        <input type="text" name="searchTerm" class="form-control" 
+                               placeholder="Buscar por nombre o email..." 
+                               value="@ViewBag.SearchTerm" />
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">Buscar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Lista de contactos -->
+    @if (Model.Any())
+    {
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th><i class="bi bi-star"></i></th>
+                                        <th>Nombre</th>
+                                        <th>Email</th>
+                                        <th>Teléfono</th>
+                                        <th>Empresa</th>
+                                        <th>Cargo</th>
+                                        <th class="text-center">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var contacto in Model)
+                                    {
+                                        <tr>
+                                            <td>
+                                                @if (contacto.Favorito)
+                                                {
+                                                    <i class="bi bi-star-fill text-warning"></i>
+                                                }
+                                                else
+                                                {
+                                                    <i class="bi bi-star text-muted"></i>
+                                                }
+                                            </td>
+                                            <td>
+                                                <strong>@contacto.NombreCompleto</strong>
+                                            </td>
+                                            <td>
+                                                @if (!string.IsNullOrEmpty(contacto.Email))
+                                                {
+                                                    <a href="mailto:@contacto.Email">@contacto.Email</a>
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted">-</span>
+                                                }
+                                            </td>
+                                            <td>
+                                                @if (!string.IsNullOrEmpty(contacto.Telefono))
+                                                {
+                                                    <a href="tel:@contacto.Telefono">@contacto.Telefono</a>
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted">-</span>
+                                                }
+                                            </td>
+                                            <td>@(contacto.Empresa ?? "-")</td>
+                                            <td>@(contacto.Cargo ?? "-")</td>
+                                            <td class="text-center">
+                                                <div class="btn-group" role="group">
+                                                    <a asp-action="Details" asp-route-id="@contacto.IdContacto" 
+                                                       class="btn btn-sm btn-info" title="Ver Detalles">
+                                                        <i class="bi bi-eye"></i>
+                                                    </a>
+                                                    <a asp-action="Edit" asp-route-id="@contacto.IdContacto" 
+                                                       class="btn btn-sm btn-warning" title="Editar">
+                                                        <i class="bi bi-pencil"></i>
+                                                    </a>
+                                                    <a asp-action="Delete" asp-route-id="@contacto.IdContacto" 
+                                                       class="btn btn-sm btn-danger" title="Eliminar">
+                                                        <i class="bi bi-trash"></i>
+                                                    </a>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="card">
+            <div class="card-body text-center py-5">
+                <i class="bi bi-person-x" style="font-size: 4rem; color: #ccc;"></i>
+                <h4 class="mt-3">No se encontraron contactos</h4>
+                <p class="text-muted">Comienza agregando tu primer contacto</p>
+                <a asp-action="Create" class="btn btn-primary btn-lg mt-3">
+                    <i class="bi bi-plus-circle"></i> Crear Primer Contacto
+                </a>
+            </div>
+        </div>
+    }
+</div>

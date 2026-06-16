@@ -1,0 +1,254 @@
+@model Agenda.Models.ViewModels.EditUsuarioViewModel
+@{
+    ViewData["Title"] = "Editar Usuario";
+}
+
+<div class="page-header">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h1><i class="bi bi-pencil-square"></i> Editar Usuario</h1>
+                <p class="mb-0">Modifica la información del usuario y sus permisos</p>
+            </div>
+            <div>
+                <a asp-action="Details" asp-route-id="@Model.IdUsuario" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left"></i> Cancelar
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-person-badge"></i> Información del Usuario
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Edit" method="post">
+                        <input type="hidden" asp-for="IdUsuario" />
+                        <input type="hidden" asp-for="FechaRegistro" />
+                        <input type="hidden" asp-for="UltimoAcceso" />
+
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                        <!-- Información Básica -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h6 class="text-muted mb-3">
+                                    <i class="bi bi-info-circle"></i> Información Básica
+                                </h6>
+                            </div>
+
+                            <div class="col-md-12 mb-3">
+                                <label asp-for="NombreCompleto" class="form-label">
+                                    <i class="bi bi-person"></i> Nombre Completo *
+                                </label>
+                                <input asp-for="NombreCompleto" class="form-control" placeholder="Ej: Juan Pérez García" />
+                                <span asp-validation-for="NombreCompleto" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Email" class="form-label">
+                                    <i class="bi bi-envelope"></i> Email *
+                                </label>
+                                <input asp-for="Email" class="form-control" type="email" placeholder="usuario@ejemplo.com" />
+                                <span asp-validation-for="Email" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Telefono" class="form-label">
+                                    <i class="bi bi-telephone"></i> Teléfono
+                                </label>
+                                <input asp-for="Telefono" class="form-control" type="tel" placeholder="555-1234" />
+                                <span asp-validation-for="Telefono" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <hr />
+
+                        <!-- Credenciales -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h6 class="text-muted mb-3">
+                                    <i class="bi bi-key"></i> Credenciales de Acceso
+                                </h6>
+                            </div>
+
+                            <div class="col-md-12 mb-3">
+                                <label asp-for="Username" class="form-label">
+                                    <i class="bi bi-person-circle"></i> Nombre de Usuario *
+                                </label>
+                                <input asp-for="Username" class="form-control" placeholder="nombre_usuario" />
+                                <span asp-validation-for="Username" class="text-danger"></span>
+                                <small class="text-muted">Mínimo 4 caracteres</small>
+                            </div>
+
+                            <div class="col-12 mb-2">
+                                <div class="alert alert-info">
+                                    <i class="bi bi-info-circle"></i>
+                                    <strong>Cambio de Contraseña:</strong> Solo completa estos campos si deseas cambiar la contraseña del usuario. Déjalos en blanco para mantener la contraseña actual.
+                                </div>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="NuevaPassword" class="form-label">
+                                    <i class="bi bi-lock"></i> Nueva Contraseña
+                                </label>
+                                <input asp-for="NuevaPassword" class="form-control" type="password" placeholder="Dejar en blanco para no cambiar" />
+                                <span asp-validation-for="NuevaPassword" class="text-danger"></span>
+                                <small class="text-muted">Mínimo 6 caracteres</small>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="ConfirmarPassword" class="form-label">
+                                    <i class="bi bi-lock-fill"></i> Confirmar Nueva Contraseña
+                                </label>
+                                <input asp-for="ConfirmarPassword" class="form-control" type="password" placeholder="Confirma la nueva contraseña" />
+                                <span asp-validation-for="ConfirmarPassword" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <hr />
+
+                        <!-- Permisos y Estado -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h6 class="text-muted mb-3">
+                                    <i class="bi bi-shield-check"></i> Permisos y Estado
+                                </h6>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="IdRol" class="form-label">
+                                    <i class="bi bi-person-badge"></i> Rol del Usuario *
+                                </label>
+                                <select asp-for="IdRol" class="form-select" asp-items="ViewBag.Roles">
+                                    <option value="">Seleccione un rol...</option>
+                                </select>
+                                <span asp-validation-for="IdRol" class="text-danger"></span>
+                                <small class="text-muted">
+                                    <br />
+                                    <strong>Administrador:</strong> Acceso completo al sistema<br />
+                                    <strong>Usuario:</strong> Acceso limitado a sus propios datos
+                                </small>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label d-block">
+                                    <i class="bi bi-toggle-on"></i> Estado de la Cuenta
+                                </label>
+                                <div class="form-check form-switch" style="font-size: 1.2rem;">
+                                    <input asp-for="Activo" class="form-check-input" type="checkbox" role="switch" style="width: 3rem; height: 1.5rem;" />
+                                    <label asp-for="Activo" class="form-check-label">
+                                        <span id="estadoLabel">@(Model.Activo ? "Activo" : "Inactivo")</span>
+                                    </label>
+                                </div>
+                                <small class="text-muted">
+                                    Los usuarios inactivos no pueden iniciar sesión
+                                </small>
+                            </div>
+                        </div>
+
+                        <hr />
+
+                        <!-- Información de Registro (solo lectura) -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h6 class="text-muted mb-3">
+                                    <i class="bi bi-clock-history"></i> Información de Registro
+                                </h6>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label text-muted">Fecha de Registro</label>
+                                <p class="form-control-plaintext">
+                                    <i class="bi bi-calendar-check"></i>
+                                    @Model.FechaRegistro.ToString("dd/MM/yyyy HH:mm")
+                                </p>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label text-muted">Último Acceso</label>
+                                <p class="form-control-plaintext">
+                                    @if (Model.UltimoAcceso.HasValue)
+                                    {
+                                        <i class="bi bi-clock"></i>
+                                        @Model.UltimoAcceso.Value.ToString("dd/MM/yyyy HH:mm")
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">Nunca ha iniciado sesión</span>
+                                    }
+                                </p>
+                            </div>
+
+                            <div class="col-md-12">
+                                <label class="form-label text-muted">Rol Actual</label>
+                                <p class="form-control-plaintext">
+                                    @if (Model.NombreRol == "Administrador")
+                                    {
+                                        <span class="badge bg-danger">
+                                            <i class="bi bi-shield-fill-check"></i> @Model.NombreRol
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-primary">
+                                            <i class="bi bi-person"></i> @Model.NombreRol
+                                        </span>
+                                    }
+                                </p>
+                            </div>
+                        </div>
+
+                        <hr />
+
+                        <!-- Botones de Acción -->
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="d-flex justify-content-between">
+                                    <a asp-action="Details" asp-route-id="@Model.IdUsuario" class="btn btn-secondary">
+                                        <i class="bi bi-x-circle"></i> Cancelar
+                                    </a>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="bi bi-check-circle"></i> Guardar Cambios
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Advertencias -->
+            <div class="card mt-3 border-warning">
+                <div class="card-body">
+                    <h6 class="text-warning">
+                        <i class="bi bi-exclamation-triangle"></i> Advertencias Importantes
+                    </h6>
+                    <ul class="mb-0 small">
+                        <li>Al cambiar el rol de un usuario, sus permisos cambiarán inmediatamente</li>
+                        <li>Los usuarios inactivos no podrán iniciar sesión hasta que sean reactivados</li>
+                        <li>Si cambias la contraseña, el usuario deberá usar la nueva contraseña en su próximo inicio de sesión</li>
+                        <li>No puedes cambiar tu propio rol si eres el último administrador</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        // Actualizar etiqueta del estado en tiempo real
+        document.querySelector('input[name="Activo"]').addEventListener('change', function() {
+            document.getElementById('estadoLabel').textContent = this.checked ? 'Activo' : 'Inactivo';
+        });
+    </script>
+}

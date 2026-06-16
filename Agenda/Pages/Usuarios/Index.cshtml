@@ -1,0 +1,255 @@
+@model List<Agenda.Models.Usuario>
+@{
+    ViewData["Title"] = "Gestión de Usuarios";
+}
+
+<div class="page-header">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h1><i class="bi bi-people-fill"></i> Gestión de Usuarios</h1>
+                <p class="mb-0">Administra los usuarios del sistema</p>
+            </div>
+            <div>
+                <span class="badge bg-primary" style="font-size: 1rem;">
+                    <i class="bi bi-person-check"></i> Total: @ViewBag.TotalUsuarios
+                </span>
+                <span class="badge bg-success ms-2" style="font-size: 1rem;">
+                    <i class="bi bi-person-check-fill"></i> Activos: @ViewBag.UsuariosActivos
+                </span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <!-- Estadísticas por Rol -->
+    <div class="row g-4 mb-4">
+        @{
+            var usuariosPorRol = ViewBag.UsuariosPorRol as Dictionary<string, int>;
+            if (usuariosPorRol != null)
+            {
+                foreach (var rol in usuariosPorRol)
+                {
+                    var color = rol.Key == "Administrador" ? "#dc3545" : "#007bff";
+                    var icon = rol.Key == "Administrador" ? "shield-fill-check" : "person-fill";
+                    
+                    <div class="col-md-6">
+                        <div class="card stat-card" style="border-left-color: @color;">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="text-muted mb-1">@rol.Key</h6>
+                                        <h2 class="mb-0">@rol.Value</h2>
+                                    </div>
+                                    <div>
+                                        <i class="bi bi-@icon" style="font-size: 2.5rem; color: @color;"></i>
+                                    </div>
+                                </div>
+                                <a asp-action="PorRol" asp-route-rolId="@(rol.Key == "Administrador" ? 1 : 2)" 
+                                   class="btn btn-sm btn-outline-primary mt-2">
+                                    Ver @rol.Key.ToLower() <i class="bi bi-arrow-right"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+        }
+    </div>
+
+    <!-- Barra de búsqueda -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form asp-action="Index" method="get" class="row g-3">
+                <div class="col-md-10">
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-search"></i></span>
+                        <input type="text" name="searchTerm" class="form-control" 
+                               placeholder="Buscar por nombre, email o usuario..." 
+                               value="@ViewBag.SearchTerm" />
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">Buscar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Lista de usuarios -->
+    @if (Model.Any())
+    {
+        <div class="card">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>ID</th>
+                                <th>Nombre Completo</th>
+                                <th>Usuario</th>
+                                <th>Email</th>
+                                <th>Rol</th>
+                                <th>Teléfono</th>
+                                <th>Fecha Registro</th>
+                                <th>Último Acceso</th>
+                                <th class="text-center">Estado</th>
+                                <th class="text-center">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var usuario in Model)
+                            {
+                                <tr class="@(!usuario.Activo ? "table-secondary" : "")">
+                                    <td><strong>#@usuario.IdUsuario</strong></td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center me-2" 
+                                                 style="width: 35px; height: 35px; font-weight: bold;">
+                                                @usuario.NombreCompleto.Substring(0, 1).ToUpper()
+                                            </div>
+                                            <div>
+                                                <strong>@usuario.NombreCompleto</strong>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <code>@usuario.Username</code>
+                                    </td>
+                                    <td>
+                                        <a href="mailto:@usuario.Email">@usuario.Email</a>
+                                    </td>
+                                    <td>
+                                        @if (usuario.Rol?.NombreRol == "Administrador")
+                                        {
+                                            <span class="badge bg-danger">
+                                                <i class="bi bi-shield-fill-check"></i> @usuario.Rol.NombreRol
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-primary">
+                                                <i class="bi bi-person-fill"></i> @usuario.Rol?.NombreRol
+                                            </span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (!string.IsNullOrEmpty(usuario.Telefono))
+                                        {
+                                            <a href="tel:@usuario.Telefono">@usuario.Telefono</a>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">-</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <small>@usuario.FechaRegistro.ToString("dd/MM/yyyy HH:mm")</small>
+                                    </td>
+                                    <td>
+                                        @if (usuario.UltimoAcceso.HasValue)
+                                        {
+                                            var diffMinutos = (DateTime.Now - usuario.UltimoAcceso.Value).TotalMinutes;
+                                            if (diffMinutos < 30)
+                                            {
+                                                <span class="badge bg-success">
+                                                    <i class="bi bi-circle-fill" style="font-size: 6px;"></i> En línea
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <small class="text-muted">@usuario.UltimoAcceso.Value.ToString("dd/MM/yyyy HH:mm")</small>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">Nunca</span>
+                                        }
+                                    </td>
+                                    <td class="text-center">
+                                        @if (usuario.Activo)
+                                        {
+                                            <span class="badge bg-success">
+                                                <i class="bi bi-check-circle"></i> Activo
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">
+                                                <i class="bi bi-x-circle"></i> Inactivo
+                                            </span>
+                                        }
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="btn-group" role="group">
+                                            <a asp-action="Details" asp-route-id="@usuario.IdUsuario" 
+                                               class="btn btn-sm btn-info" title="Ver Detalles">
+                                                <i class="bi bi-eye"></i>
+                                            </a>
+                                            <a asp-action="Edit" asp-route-id="@usuario.IdUsuario" 
+                                               class="btn btn-sm btn-primary" title="Editar">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                            @if (usuario.IdUsuario != Context.Session.GetInt32("UserId"))
+                                            {
+                                                <button type="button" 
+                                                        class="btn btn-sm @(usuario.Activo ? "btn-warning" : "btn-success")"
+                                                        onclick="toggleActivo(@usuario.IdUsuario, '@usuario.NombreCompleto')"
+                                                        title="@(usuario.Activo ? "Desactivar" : "Activar")">
+                                                    <i class="bi bi-@(usuario.Activo ? "pause-circle" : "play-circle")"></i>
+                                                </button>
+                                                <a asp-action="Delete" asp-route-id="@usuario.IdUsuario" 
+                                                   class="btn btn-sm btn-danger" title="Eliminar">
+                                                    <i class="bi bi-trash"></i>
+                                                </a>
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="card">
+            <div class="card-body text-center py-5">
+                <i class="bi bi-people" style="font-size: 4rem; color: #ccc;"></i>
+                <h4 class="mt-3">No se encontraron usuarios</h4>
+                <p class="text-muted">Intenta con otros criterios de búsqueda</p>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        function toggleActivo(userId, userName) {
+            if (confirm(`¿Estás seguro que deseas cambiar el estado de ${userName}?`)) {
+                fetch(`/Usuarios/ToggleActivo/${userId}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        location.reload();
+                    } else {
+                        alert(data.message || 'Error al cambiar el estado');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Error al cambiar el estado del usuario');
+                });
+            }
+        }
+    </script>
+}
